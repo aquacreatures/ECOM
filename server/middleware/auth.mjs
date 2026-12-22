@@ -1,6 +1,11 @@
 import jwt from 'jsonwebtoken'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'aquacreatures-plants-dev-secret'
+const configuredSecret = process.env.JWT_SECRET
+if (!configuredSecret && (process.env.NODE_ENV === 'production' || process.env.VERCEL)) {
+  throw new Error('JWT_SECRET must be set in production.')
+}
+
+const JWT_SECRET = configuredSecret || 'aquacreatures-plants-dev-secret'
 
 export function signToken(user) {
   return jwt.sign(

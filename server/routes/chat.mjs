@@ -2,7 +2,6 @@ import { Router } from 'express'
 import { ChatThreadModel } from '../models/ChatThread.mjs'
 import { requireDb } from '../config/db.mjs'
 import { requireAdmin } from '../middleware/auth.mjs'
-import { emitThreadUpdate } from '../socket/chatSocket.mjs'
 
 const router = Router()
 
@@ -88,7 +87,6 @@ router.post('/message', requireDb, async (req, res) => {
     ).lean()
 
     const formatted = formatThread(updated)
-    emitThreadUpdate(formatted)
     return res.status(201).json(formatted)
   } catch (err) {
     return res.status(500).json({ error: err instanceof Error ? err.message : 'Unable to save message' })
@@ -124,7 +122,6 @@ router.post('/:sessionId/reply', requireDb, requireAdmin, async (req, res) => {
 
     if (!updated) return res.status(404).json({ error: 'Chat thread not found' })
     const formatted = formatThread(updated)
-    emitThreadUpdate(formatted)
     return res.json(formatted)
   } catch (err) {
     return res.status(500).json({ error: err instanceof Error ? err.message : 'Unable to send reply' })
@@ -144,7 +141,6 @@ router.patch('/:sessionId/status', requireDb, requireAdmin, async (req, res) => 
   ).lean()
   if (!updated) return res.status(404).json({ error: 'Chat thread not found' })
   const formatted = formatThread(updated)
-  emitThreadUpdate(formatted)
   return res.json(formatted)
 })
 

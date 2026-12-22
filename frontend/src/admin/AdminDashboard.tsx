@@ -51,7 +51,6 @@ import {
   type NewsletterSubscriber,
 } from '../lib/store'
 import { useCustomerAuth } from '../hooks/useCustomerAuth'
-import { createSecureChatSocket } from '../lib/socket'
 
 type AdminDashboardProps = {
   products: Product[]
@@ -1536,19 +1535,22 @@ export function AdminDashboard({ products, setProducts }: AdminDashboardProps) {
         if (active) setError(loadError instanceof Error ? loadError.message : 'Unable to load admin data')
       }
     }
+    const refreshChatThreads = async () => {
+      try {
+        const currentChats = await fetchAllChatThreads()
+        if (active) setChatThreads(currentChats)
+      } catch (chatError: unknown) {
+        if (active) setError(chatError instanceof Error ? chatError.message : 'Unable to refresh chats')
+      }
+    }
     void loadAdminData()
-    const socket = createSecureChatSocket({ isAdmin: true })
-    socket.on('chat:thread_updated', (updated: ChatThread) => {
-      if (!active) return
-      setChatThreads((prev) => {
-        const filtered = prev.filter((t) => t.sessionId !== updated.sessionId)
-        return [updated, ...filtered]
-      })
-    })
+    const intervalId = window.setInterval(() => {
+      void refreshChatThreads()
+    }, 4000)
 
     return () => {
       active = false
-      socket.disconnect()
+      window.clearInterval(intervalId)
     }
   }, [role])
 

@@ -32,21 +32,15 @@ AquaCreatures and Plants is a 3D botanical exhibition and e-commerce storefront 
 
 ## Deploy to Vercel
 
-1. **Deploy the Backend API + Secure Socket.IO Server (`server/index.mjs`)**:
-   - Host `server/index.mjs` on a Node.js host that supports persistent WebSockets (such as **Render**, **Railway**, or **Fly.io**).
-   - Set environment variables on your backend host:
-     - `MONGODB_URI` = your MongoDB Atlas connection string
-     - `JWT_SECRET` = a long random secret
-     - `ALLOWED_ORIGIN` = `https://your-project.vercel.app`
-2. **Deploy the Frontend to Vercel**:
-   - Push this repository to GitHub (or install Vercel CLI with `npm i -g vercel`).
-   - Import the repo in **Vercel Dashboard** (settings are preconfigured in `vercel.json`):
-     - **Build Command**: `npm run build`
-     - **Output Directory**: `dist`
-   - Add Vercel Environment Variables:
-     - `VITE_API_URL` = `https://your-backend-host.com/api`
-     - `VITE_SOCKET_URL` = `https://your-backend-host.com`
-   - Click **Deploy**.
+1. Import the repository into Vercel with the repository root as the **Root Directory**.
+2. Keep the **Build Command** as `npm run build` and the **Output Directory** as `dist`.
+3. Add these Vercel environment variables for Production (and Preview if needed):
+   - `MONGODB_URI` = your MongoDB Atlas connection string
+   - `JWT_SECRET` = a long, unique secret
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD` = credentials for the initial production admin account
+   - `ALLOWED_ORIGIN` = your Vercel site URL, such as `https://your-project.vercel.app`
+4. Deploy. The Express API is exposed through Vercel Functions under `/api`; the frontend calls it on the same domain. Chat updates use HTTP polling rather than Socket.IO.
+5. In MongoDB Atlas, allow network access for your Vercel deployment. Test `https://your-project.vercel.app/api/health` after deploying.
 
 ## Checks
 

@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Bot, Droplets, Headset, Leaf, Loader2, Send, ShieldCheck, Sparkles, SunMedium, X } from 'lucide-react'
 import { useCustomerAuth } from '../../hooks/useCustomerAuth'
 import { fetchCustomerThread, postCustomerMessage, type ChatMessage, type ChatThread } from '../../lib/store'
-import { createSecureChatSocket } from '../../lib/socket'
 
 const SESSION_STORAGE_KEY = 'aquacreatures-chat-session'
 
@@ -88,7 +87,7 @@ export default function AiChatbot() {
     if (isOpen) endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isOpen])
 
-  // Sync thread & subscribe to real-time authenticated Socket.IO updates while chat is open
+  // Refresh the thread periodically while chat is open.
   useEffect(() => {
     if (!isOpen) return
     let active = true
@@ -101,20 +100,17 @@ export default function AiChatbot() {
       setAdminRequested(thread.status === 'needs_admin')
     }
 
-    void fetchCustomerThread(sessionId)
-      .then(applyThread)
-      .catch(() => {})
-
-    const socket = createSecureChatSocket({ sessionId })
-    socket.on('chat:thread_updated', (updated: ChatThread) => {
-      if (updated.sessionId === sessionId) {
-        applyThread(updated)
-      }
-    })
+    const refreshThread = () => {
+      void fetchCustomerThread(sessionId)
+        .then(applyThread)
+        .catch(() => {})
+    }
+    refreshThread()
+    const intervalId = window.setInterval(refreshThread, 4000)
 
     return () => {
       active = false
-      socket.disconnect()
+      window.clearInterval(intervalId)
     }
   }, [isOpen, sessionId])
 

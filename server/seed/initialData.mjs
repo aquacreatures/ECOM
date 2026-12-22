@@ -157,26 +157,48 @@ export async function seedInitialData() {
     console.log('Seeded initial products into MongoDB Atlas.')
   }
 
-  const adminExists = await UserModel.exists({ email: 'admin@aquacreaturesplants.com' })
-  if (!adminExists) {
-    await UserModel.create({
-      email: 'admin@aquacreaturesplants.com',
-      fullName: 'Store Administrator',
-      passwordHash: await bcrypt.hash('Admin@1234', 10),
-      role: 'admin',
-    })
-    console.log('Seeded demo admin user (admin@aquacreaturesplants.com).')
+  const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL)
+  const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase()
+  const adminPassword = process.env.ADMIN_PASSWORD || ''
+  if (Boolean(adminEmail) !== Boolean(adminPassword)) {
+    throw new Error('Set both ADMIN_EMAIL and ADMIN_PASSWORD to seed the admin.')
+  }
+  if (adminPassword && adminPassword.length < 12) {
+    throw new Error('ADMIN_PASSWORD must be at least 12 characters.')
   }
 
-  const customerExists = await UserModel.exists({ email: 'customer@aquacreaturesplants.com' })
-  if (!customerExists) {
-    await UserModel.create({
-      email: 'customer@aquacreaturesplants.com',
-      fullName: 'Botanical Guest',
-      passwordHash: await bcrypt.hash('Customer@1234', 10),
-      role: 'customer',
-    })
-    console.log('Seeded demo customer user (customer@aquacreaturesplants.com).')
+  if (adminEmail) {
+    if (!(await UserModel.exists({ email: adminEmail }))) {
+      await UserModel.create({
+        email: adminEmail,
+        fullName: 'Store Administrator',
+        passwordHash: await bcrypt.hash(adminPassword, 12),
+        role: 'admin',
+      })
+      console.log('Seeded the configured admin user.')
+    }
+  } else if (!isProduction) {
+    const adminExists = await UserModel.exists({ email: 'admin@aquacreaturesplants.com' })
+    if (!adminExists) {
+      await UserModel.create({
+        email: 'admin@aquacreaturesplants.com',
+        fullName: 'Store Administrator',
+        passwordHash: await bcrypt.hash('Admin@1234', 10),
+        role: 'admin',
+      })
+      console.log('Seeded demo admin user (admin@aquacreaturesplants.com).')
+    }
+
+    const customerExists = await UserModel.exists({ email: 'customer@aquacreaturesplants.com' })
+    if (!customerExists) {
+      await UserModel.create({
+        email: 'customer@aquacreaturesplants.com',
+        fullName: 'Botanical Guest',
+        passwordHash: await bcrypt.hash('Customer@1234', 10),
+        role: 'customer',
+      })
+      console.log('Seeded demo customer user (customer@aquacreaturesplants.com).')
+    }
   }
 
   const couponCount = await CouponModel.countDocuments()
