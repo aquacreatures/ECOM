@@ -1,0 +1,181 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #152b20;
+  background: #f6f0e6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  /* Transparent on home (3D canvas shows through), fallback for other pages */
+  background: transparent;
+}
+
+/* Non-home pages need a solid background */
+body:not(.home) {
+  background:
+    radial-gradient(ellipse at top left, rgba(182, 209, 170, 0.3) 0%, transparent 40%),
+    radial-gradient(ellipse at bottom right, rgba(210, 190, 150, 0.15) 0%, transparent 40%),
+    #f6f0e6;
+}
+
+/* Always have a base color so non-3D pages look fine */
+html {
+  background: #f0f7ea;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f0f5ee;
+}
+::-webkit-scrollbar-thumb {
+  background: #b5ccb3;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8daa8a;
+}
+
+@layer components {
+  .section-shell {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+}
+
+/* Glass card with 3D depth */
+.glass-card {
+  border-radius: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 30px 60px rgba(29, 61, 43, 0.12),
+    0 2px 0 rgba(255, 255, 255, 0.6) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.04) inset;
+  backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* Luxury botanical light-green glass panel for 3D exhibition */
+.editorial-glass {
+  border: 1px solid rgba(20, 52, 34, 0.14);
+  background: linear-gradient(
+    145deg,
+    rgba(247, 251, 244, 0.78) 0%,
+    rgba(232, 243, 227, 0.84) 100%
+  );
+  box-shadow:
+    0 24px 60px rgba(24, 54, 36, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(22px) saturate(1.25);
+}
+
+.botanical-hairline {
+  background: linear-gradient(
+    90deg,
+    rgba(24, 58, 38, 0.35) 0%,
+    rgba(24, 58, 38, 0.06) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .float-anim,
+  .shimmer {
+    animation: none !important;
+  }
+}
+
+/* 3D card lift effect */
+.card-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-3d:hover {
+  transform: translateY(-8px) rotateX(2deg);
+  box-shadow: 0 30px 70px rgba(29, 61, 43, 0.18);
+}
+
+/* Glow effects */
+.glow-green {
+  box-shadow: 0 0 30px rgba(93, 168, 78, 0.25);
+}
+
+/* Shimmer animation for loading */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #e8f0e8 25%, #f0f7ee 50%, #e8f0e8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Floating animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.float-anim {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Gradient text */
+.text-gradient {
+  background: linear-gradient(135deg, #1d3d2b 0%, #3d9141 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Noise texture overlay for depth */
+.noise-texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  border-radius: inherit;
+}
